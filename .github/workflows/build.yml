@@ -1,0 +1,24 @@
+name: Compilar
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Extrair projeto
+        run: |
+          unzip -q projeto.zip -d proj
+          chmod +x proj/gradlew
+      - name: Compilar
+        working-directory: proj
+        run: ./gradlew build --console=plain
+      - name: Publicar jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "mod-${{ github.run_number }}" proj/build/libs/*.jar --repo ${{ github.repository }} --title "Mod ${{ github.run_number }}" --notes "Build automático"
