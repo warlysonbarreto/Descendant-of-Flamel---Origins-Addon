@@ -13,12 +13,16 @@ jobs:
           distribution: 'temurin'
       - name: Extrair projeto
         run: |
-          unzip -q projeto.zip -d proj
-          chmod +x proj/gradlew
+          ZIP=$(ls *.zip | head -n 1)
+          echo "Usando: $ZIP"
+          unzip -q "$ZIP" -d proj
+          DIR=$(dirname "$(find proj -name gradlew | head -n 1)")
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+          chmod +x "$DIR/gradlew"
       - name: Compilar
-        working-directory: proj
+        working-directory: ${{ env.DIR }}
         run: ./gradlew build --console=plain
       - name: Publicar jar
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "mod-${{ github.run_number }}" proj/build/libs/*.jar --repo ${{ github.repository }} --title "Mod ${{ github.run_number }}" --notes "Build automático"
+        run: gh release create "mod-${{ github.run_number }}" $DIR/build/libs/*.jar --repo ${{ github.repository }} --title "Mod ${{ github.run_number }}" --notes "Build automático"
