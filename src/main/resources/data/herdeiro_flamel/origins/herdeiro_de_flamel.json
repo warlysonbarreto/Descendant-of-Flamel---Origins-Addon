@@ -1,0 +1,10 @@
+{
+  "powers": [
+    "herdeiro_flamel:resistencia_ao_fogo"
+  ],
+  "icon": { "id": "minecraft:amethyst_shard" },
+  "order": 100,
+  "impact": 1,
+  "name": "Herdeiro de Flamel",
+  "description": "Herdeiro do conhecimento alquímico de Nicolas Flamel. Corpo resistente, poder pago com fome."
+}
