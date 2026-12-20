@@ -1,0 +1,12 @@
+{
+  "type": "origins:modify_damage_taken",
+  "damage_condition": {
+    "type": "origins:fire"
+  },
+  "modifier": {
+    "operation": "multiply_total",
+    "value": -0.35
+  },
+  "name": "Corpo de Alquimista",
+  "description": "Seu corpo resiste à matéria: você sofre menos dano de fogo."
+}
