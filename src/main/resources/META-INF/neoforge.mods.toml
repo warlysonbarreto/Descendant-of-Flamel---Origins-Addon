@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "herdeiro_flamel"
+version = "${version}"
+displayName = "Herdeiro de Flamel"
+authors = "WPanda"
+description = "Origem 'Herdeiro de Flamel' para o NeoOrigins, com alquimia e ProjectE."
+
+[[dependencies.herdeiro_flamel]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.herdeiro_flamel]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
