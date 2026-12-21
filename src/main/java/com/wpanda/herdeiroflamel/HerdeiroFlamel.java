@@ -152,6 +152,9 @@ public class HerdeiroFlamel {
         if (player == null) {
             return 0;
         }
+        if (player.isShiftKeyDown()) {
+            return converter(ctx);
+        }
         player.openMenu(
             new SimpleMenuProvider(
                 (id, inv, p) -> new TransmutationContainer(id, inv),
@@ -159,7 +162,6 @@ public class HerdeiroFlamel {
             buf -> buf.writeBoolean(false));
         return 1;
     }
-
     private static int converter(CommandContext<CommandSourceStack> ctx) {
         ServerPlayer player = ctx.getSource().getPlayer();
         if (player == null) {
