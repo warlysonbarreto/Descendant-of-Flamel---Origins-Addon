@@ -1,19 +1,9 @@
 {
   "type": "neoorigins:active_ability",
   "name": "Mesa Portátil",
-  "description": "Com o tablet de transmutação no slot Tablet (Curios), abre a mesa do ProjectE em qualquer lugar. Gasta fome.",
+  "description": "Abre a mesa de transmutação do ProjectE em qualquer lugar. Gasta fome.",
   "cooldown_ticks": 40,
   "hunger_cost": 2,
-  "power_condition": {
-    "type": "origins:equipped_item",
-    "equipment_slot": "accessory",
-    "slot_type": "tablet",
-    "item_condition": {
-      "type": "origins:ingredient",
-      "ingredient": { "item": "projecte:transmutation_tablet" }
-    }
-  },
-  "power_condition_mode": "allow",
   "entity_action": {
     "type": "neoorigins:execute_command",
     "command": "herdeiro_flamel mesa"
