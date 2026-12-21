@@ -1,14 +1,21 @@
 package com.wpanda.herdeiroflamel;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferUploader;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.ChestBlock;
@@ -86,22 +93,38 @@ public final class PercepcaoCliente {
         if (!PercepcaoEstado.ativo || (minerios.isEmpty() && baus.isEmpty())) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
         PoseStack pose = event.getPoseStack();
         Vec3 cam = event.getCamera().getPosition();
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        VertexConsumer linhas = buffers.getBuffer(TipoRender.LINHAS);
+
+        RenderSystem.disableDepthTest();
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
+        RenderSystem.lineWidth(1.5f);
+
+        BufferBuilder buffer = Tesselator.getInstance()
+            .begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
 
         pose.pushPose();
         pose.translate(-cam.x, -cam.y, -cam.z);
         for (BlockPos p : minerios) {
-            cubo(pose, linhas, p, 1.0f, 0.85f, 0.30f, 0.55f);
+            cubo(pose, buffer, p, 1.0f, 0.85f, 0.30f, 0.55f);
         }
         for (BlockPos p : baus) {
-            cubo(pose, linhas, p, 0.75f, 0.45f, 1.0f, 0.55f);
+            cubo(pose, buffer, p, 0.75f, 0.45f, 1.0f, 0.55f);
         }
         pose.popPose();
-        buffers.endBatch(TipoRender.LINHAS);
+
+        MeshData malha = buffer.build();
+        if (malha != null) {
+            BufferUploader.drawWithShader(malha);
+        }
+
+        RenderSystem.lineWidth(1.0f);
+        RenderSystem.disableBlend();
+        RenderSystem.depthMask(true);
+        RenderSystem.enableDepthTest();
     }
 
     private static void cubo(PoseStack pose, VertexConsumer vc, BlockPos p,
