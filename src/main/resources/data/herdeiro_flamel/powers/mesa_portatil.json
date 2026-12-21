@@ -1,0 +1,11 @@
+{
+  "type": "neoorigins:active_ability",
+  "name": "Mesa Portátil",
+  "description": "Abre a mesa de transmutação do ProjectE em qualquer lugar. Gasta fome.",
+  "cooldown_ticks": 40,
+  "hunger_cost": 2,
+  "entity_action": {
+    "type": "neoorigins:execute_command",
+    "command": "herdeiro_flamel mesa"
+  }
+}
