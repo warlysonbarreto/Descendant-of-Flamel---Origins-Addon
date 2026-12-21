@@ -1,0 +1,12 @@
+{
+  "type": "neoorigins:active_ability",
+  "key": "secondary",
+  "name": "Conversão Rápida",
+  "description": "Converte o item da sua mão direto em EMC do ProjectE. Gasta fome.",
+  "cooldown_ticks": 10,
+  "hunger_cost": 1,
+  "entity_action": {
+    "type": "neoorigins:execute_command",
+    "command": "herdeiro_flamel converter"
+  }
+}
