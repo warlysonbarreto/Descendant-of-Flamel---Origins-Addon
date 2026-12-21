@@ -2,7 +2,8 @@
   "powers": [
     "herdeiro_flamel:resistencia_ao_fogo",
     "herdeiro_flamel:mesa_portatil",
-    "herdeiro_flamel:percepcao_gananciosa"
+    "herdeiro_flamel:percepcao_gananciosa",
+    "herdeiro_flamel:troca_equivalente"
   ],
   "icon": { "id": "minecraft:amethyst_shard" },
   "order": 100,
