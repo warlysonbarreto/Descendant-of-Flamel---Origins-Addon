@@ -1,7 +1,7 @@
 {
   "type": "neoorigins:active_ability",
   "name": "Mesa Portátil",
-  "description": "Abre a mesa de transmutação do ProjectE em qualquer lugar. Gasta fome.",
+  "description": "Abre a mesa de transmutação do ProjectE. Agachado, converte o item da mão em EMC. Gasta fome.",
   "cooldown_ticks": 40,
   "hunger_cost": 2,
   "entity_action": {
