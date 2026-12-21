@@ -5,10 +5,14 @@ import java.lang.reflect.Method;
 import java.math.BigInteger;
 import moze_intel.projecte.api.capabilities.IKnowledgeProvider;
 import moze_intel.projecte.api.capabilities.PECapabilities;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
@@ -16,10 +20,10 @@ public final class TrocaEquivalente {
     private static final Logger LOG = LogUtils.getLogger();
 
     // ---- Ajustes ----
-    private static final int EMC_POR_MANA = 100;        // preço base de 1 de mana
-    private static final int PERDA_AMBIENTE_PERCENT = 20; // % extra de energia que se perde
-    private static final int MANA_MAX_POR_CICLO = 5;    // mana máxima recarregada por segundo
-    private static final int CICLO_TICKS = 20;          // 20 ticks = 1 segundo
+    private static final int EMC_POR_MANA = 100;
+    private static final int PERDA_AMBIENTE_PERCENT = 20;
+    private static final int MANA_MAX_POR_CICLO = 5;
+    private static final int CICLO_TICKS = 20;
 
     private static final ResourceLocation PODER =
         ResourceLocation.fromNamespaceAndPath(HerdeiroFlamel.MOD_ID, "troca_equivalente");
@@ -35,12 +39,21 @@ public final class TrocaEquivalente {
     private static Method updateClientMahou;
     private static boolean mahouPronto;
     private static boolean mahouFalhou;
+    private static boolean avisouErro;
 
     private TrocaEquivalente() {
     }
 
     public static void registrar() {
+        LOG.info("[herdeiro_flamel] Troca Equivalente registrada.");
         NeoForge.EVENT_BUS.addListener(TrocaEquivalente::aoTick);
+        NeoForge.EVENT_BUS.addListener(TrocaEquivalente::aoRegistrarComandos);
+    }
+
+    private static void aoRegistrarComandos(RegisterCommandsEvent event) {
+        event.getDispatcher().register(
+            Commands.literal("herdeiro_flamel")
+                .then(Commands.literal("diagnostico").executes(ctx -> diagnostico(ctx.getSource()))));
     }
 
     private static void aoTick(PlayerTickEvent.Post event) {
@@ -55,8 +68,8 @@ public final class TrocaEquivalente {
             if (mahou == null || !(boolean) hasMagic.invoke(mahou)) {
                 return;
             }
-            int atual = (int) getStoredMana.invoke(mahou);
-            int max = (int) getMaxMana.invoke(mahou);
+            int atual = ((Number) getStoredMana.invoke(mahou)).intValue();
+            int max = ((Number) getMaxMana.invoke(mahou)).intValue();
             int falta = max - atual;
             if (falta <= 0) {
                 return;
@@ -79,14 +92,48 @@ public final class TrocaEquivalente {
             conhecimento.syncEmc(sp);
             updateClientMahou.invoke(null, sp, mahou);
         } catch (Throwable t) {
-            if (!mahouFalhou) {
-                mahouFalhou = true;
+            if (!avisouErro) {
+                avisouErro = true;
                 LOG.warn("[herdeiro_flamel] Troca Equivalente falhou: {}", t.toString());
             }
         }
     }
 
-    // Liga com o Mahou Tsukai por reflexão (sem depender dele na compilação).
+    // ---- /herdeiro_flamel diagnostico ----
+    private static int diagnostico(CommandSourceStack src) {
+        ServerPlayer sp = src.getPlayer();
+        if (sp == null) {
+            return 0;
+        }
+        boolean poder = temPoder(sp);
+        if (hasPower == null) {
+            msg(sp, "1) API do NeoOrigins: NÃO encontrada (veja o log)");
+        } else {
+            msg(sp, "1) Poder Troca Equivalente: " + (poder ? "SIM" : "NÃO (origem errada ou jar antigo)"));
+        }
+        boolean mahouOk = iniciarMahou();
+        msg(sp, "2) Mahou Tsukai ligado: " + (mahouOk ? "SIM" : "NÃO (veja o log)"));
+        if (mahouOk) {
+            try {
+                Object mahou = getPlayerMahou.invoke(null, sp);
+                msg(sp, "3) Tem magia: " + (mahou != null && (boolean) hasMagic.invoke(mahou)));
+                if (mahou != null) {
+                    msg(sp, "4) Mana: " + getStoredMana.invoke(mahou) + " / " + getMaxMana.invoke(mahou));
+                }
+            } catch (Throwable t) {
+                msg(sp, "3) Erro lendo a mana: " + t);
+            }
+        }
+        IKnowledgeProvider kp = sp.getCapability(PECapabilities.KNOWLEDGE_CAPABILITY);
+        msg(sp, "5) EMC: " + (kp == null ? "sem acesso" : kp.getEmc().toString()));
+        return 1;
+    }
+
+    private static void msg(ServerPlayer sp, String texto) {
+        sp.sendSystemMessage(Component.literal(texto));
+    }
+
+    // ---- Ligação com o Mahou Tsukai (reflexão) ----
     private static boolean iniciarMahou() {
         if (mahouPronto) {
             return true;
@@ -113,7 +160,7 @@ public final class TrocaEquivalente {
         }
     }
 
-    // Pergunta ao NeoOrigins se o jogador tem o poder (por reflexão).
+    // ---- Ligação com o NeoOrigins (reflexão) ----
     private static boolean temPoder(ServerPlayer p) {
         try {
             if (hasPower == null) {
@@ -129,11 +176,15 @@ public final class TrocaEquivalente {
                     }
                 }
                 if (hasPower == null) {
+                    LOG.warn("[herdeiro_flamel] NeoOriginsAPI.hasPower não encontrado.");
                     return false;
                 }
             }
             return (boolean) hasPower.invoke(null, p, PODER);
         } catch (Throwable t) {
+            if (!tentouPoder || hasPower == null) {
+                LOG.warn("[herdeiro_flamel] Falha ao consultar o NeoOrigins: {}", t.toString());
+            }
             return false;
         }
     }
