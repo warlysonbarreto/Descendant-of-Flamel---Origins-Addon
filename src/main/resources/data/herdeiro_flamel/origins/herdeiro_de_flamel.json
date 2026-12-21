@@ -3,8 +3,6 @@
     "herdeiro_flamel:resistencia_ao_fogo",
     "herdeiro_flamel:mesa_portatil"
   ],
-  ],
-  ],
   "icon": { "id": "minecraft:amethyst_shard" },
   "order": 100,
   "impact": 1,
