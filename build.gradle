@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.78'
 }
 
-version = '0.1.0'
+version = '0.2.0'
 group = 'com.wpanda.herdeiroflamel'
 
 base { archivesName = 'herdeiro_flamel' }
@@ -20,16 +20,8 @@ neoForge {
     }
 }
 
-repositories {
-    maven {
-        url = 'https://cursemaven.com'
-        content { includeGroup 'curse.maven' }
-    }
-}
-
 dependencies {
-    // NeoOrigins 2.2.45 (1.21.1) -- só usado na etapa 2/3 (Java). Na etapa 1 não é necessário.
-    // compileOnly "curse.maven:neoorigins-1495375:10148493"
+    compileOnly fileTree(dir: 'libs', include: '*.jar')
 }
 
 tasks.withType(ProcessResources).configureEach {
