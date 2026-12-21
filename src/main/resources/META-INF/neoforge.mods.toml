@@ -22,6 +22,7 @@ type = "required"
 versionRange = "[1.21.1,1.22)"
 ordering = "NONE"
 side = "BOTH"
+
 [[dependencies.herdeiro_flamel]]
 modId = "projecte"
 type = "required"
