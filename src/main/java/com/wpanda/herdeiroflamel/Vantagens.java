@@ -8,6 +8,7 @@ import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
@@ -26,7 +27,6 @@ public final class Vantagens {
     private static final int DURACAO_POCAO_PERCENT = 150;
     private static final int FOME_DO_LEITE = 4;
 
-    // Só estas comidas matam a fome do alquimista.
     private static final Set<Item> PERMITIDAS = Set.of(
         Items.GOLDEN_APPLE,
         Items.ENCHANTED_GOLDEN_APPLE,
@@ -41,10 +41,11 @@ public final class Vantagens {
         Items.MILK_BUCKET,
         Items.CHORUS_FRUIT);
 
-    private static final Map<UUID, Fome> ANTES = new HashMap<>();
+    private static final Map<UUID, Uso> USANDO = new HashMap<>();
     private static Method hasPower;
 
-    private record Fome(int nivel, float saturacao) {
+    // O que o jogador está consumindo e como estava a fome.
+    private record Uso(Item item, int nivel, float saturacao) {
     }
 
     private Vantagens() {
@@ -65,14 +66,21 @@ public final class Vantagens {
         boolean estomago = (e.is(MobEffects.POISON) || e.is(MobEffects.CONFUSION))
             && temPoder(sp, "estomago_alquimista");
         boolean wither = e.is(MobEffects.WITHER) && temPoder(sp, "imune_wither");
-        if (estomago || wither) {
+
+        // Efeitos ruins vindos das comidas da linhagem não pegam.
+        Uso uso = USANDO.get(sp.getUUID());
+        boolean daComida = uso != null && sp.isUsingItem() && PERMITIDAS.contains(uso.item())
+            && e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL
+            && temPoder(sp, "paladar_alquimico");
+
+        if (estomago || wither || daComida) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
         }
     }
 
     private static void enquantoUsa(LivingEntityUseItemEvent.Tick event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
-            ANTES.put(sp.getUUID(), new Fome(
+            USANDO.put(sp.getUUID(), new Uso(event.getItem().getItem(),
                 sp.getFoodData().getFoodLevel(), sp.getFoodData().getSaturationLevel()));
         }
     }
@@ -82,7 +90,7 @@ public final class Vantagens {
             return;
         }
         ItemStack item = event.getItem();
-        Fome antes = ANTES.remove(sp.getUUID());
+        Uso antes = USANDO.remove(sp.getUUID());
 
         if (item.is(Items.POTION) && temPoder(sp, "mestre_pocoes")) {
             PotionContents pocao = item.get(DataComponents.POTION_CONTENTS);
@@ -120,21 +128,4 @@ public final class Vantagens {
         }
     }
 
-    private static boolean temPoder(ServerPlayer p, String nome) {
-        try {
-            if (hasPower == null) {
-                Class<?> api = Class.forName("com.cyberday1.neoorigins.api.NeoOriginsAPI");
-                for (Method m : api.getMethods()) {
-                    if (m.getName().equals("hasPower") && m.getParameterCount() == 2) {
-                        hasPower = m;
-                        break;
-                    }
-                }
-            }
-            return hasPower != null && (boolean) hasPower.invoke(null, p,
-                ResourceLocation.fromNamespaceAndPath(HerdeiroFlamel.MOD_ID, nome));
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-}
+    private sta
