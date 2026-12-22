@@ -1,0 +1,8 @@
+{
+  "order": 10,
+  "name": "Herança",
+  "origins": [
+    "herdeiro_flamel:sem_heranca",
+    "herdeiro_flamel:herdeiro_de_flamel"
+  ]
+}
