@@ -3,22 +3,44 @@ package com.wpanda.herdeiroflamel;
 import java.lang.reflect.Method;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CakeBlock;
+import net.minecraft.world.level.block.CandleCakeBlock;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 public final class Vantagens {
-    private static final int DURACAO_POCAO_PERCENT = 150; // 150 = dura 50% a mais
+    private static final int DURACAO_POCAO_PERCENT = 150;
+    private static final int FOME_DO_LEITE = 4;
+
+    // Só estas comidas matam a fome do alquimista.
+    private static final Set<Item> PERMITIDAS = Set.of(
+        Items.GOLDEN_APPLE,
+        Items.ENCHANTED_GOLDEN_APPLE,
+        Items.GOLDEN_CARROT,
+        Items.SUSPICIOUS_STEW,
+        Items.ROTTEN_FLESH,
+        Items.CHICKEN,
+        Items.POISONOUS_POTATO,
+        Items.SPIDER_EYE,
+        Items.PUFFERFISH,
+        Items.HONEY_BOTTLE,
+        Items.MILK_BUCKET,
+        Items.CHORUS_FRUIT);
+
     private static final Map<UUID, Fome> ANTES = new HashMap<>();
     private static Method hasPower;
 
@@ -32,6 +54,7 @@ public final class Vantagens {
         NeoForge.EVENT_BUS.addListener(Vantagens::imunidades);
         NeoForge.EVENT_BUS.addListener(Vantagens::enquantoUsa);
         NeoForge.EVENT_BUS.addListener(Vantagens::aoTerminar);
+        NeoForge.EVENT_BUS.addListener(Vantagens::bloquearBolo);
     }
 
     private static void imunidades(MobEffectEvent.Applicable event) {
@@ -47,7 +70,6 @@ public final class Vantagens {
         }
     }
 
-    // Guarda a fome antes de terminar de comer.
     private static void enquantoUsa(LivingEntityUseItemEvent.Tick event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             ANTES.put(sp.getUUID(), new Fome(
@@ -62,7 +84,6 @@ public final class Vantagens {
         ItemStack item = event.getItem();
         Fome antes = ANTES.remove(sp.getUUID());
 
-        // Poções bebidas duram mais.
         if (item.is(Items.POTION) && temPoder(sp, "mestre_pocoes")) {
             PotionContents pocao = item.get(DataComponents.POTION_CONTENTS);
             if (pocao != null) {
@@ -76,15 +97,26 @@ public final class Vantagens {
             }
         }
 
-        // Só comida com efeito mata a fome.
-        FoodProperties comida = item.getFoodProperties(sp);
-        if (comida != null && antes != null && temPoder(sp, "paladar_alquimico")) {
-            boolean temEfeito = !comida.effects().isEmpty()
-                || item.has(DataComponents.SUSPICIOUS_STEW_EFFECTS);
-            if (!temEfeito) {
-                sp.getFoodData().setFoodLevel(antes.nivel());
-                sp.getFoodData().setSaturation(antes.saturacao());
-            }
+        if (!temPoder(sp, "paladar_alquimico")) {
+            return;
+        }
+        if (item.is(Items.MILK_BUCKET)) {
+            sp.getFoodData().eat(FOME_DO_LEITE, 0.3f);
+        } else if (antes != null && item.getFoodProperties(sp) != null
+                && !PERMITIDAS.contains(item.getItem())) {
+            sp.getFoodData().setFoodLevel(antes.nivel());
+            sp.getFoodData().setSaturation(antes.saturacao());
+        }
+    }
+
+    private static void bloquearBolo(PlayerInteractEvent.RightClickBlock event) {
+        if (!(event.getEntity() instanceof ServerPlayer sp)) {
+            return;
+        }
+        Block bloco = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if ((bloco instanceof CakeBlock || bloco instanceof CandleCakeBlock)
+                && temPoder(sp, "paladar_alquimico")) {
+            event.setCanceled(true);
         }
     }
 
