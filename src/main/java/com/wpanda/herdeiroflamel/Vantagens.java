@@ -56,6 +56,7 @@ public final class Vantagens {
         NeoForge.EVENT_BUS.addListener(Vantagens::enquantoUsa);
         NeoForge.EVENT_BUS.addListener(Vantagens::aoTerminar);
         NeoForge.EVENT_BUS.addListener(Vantagens::bloquearBolo);
+        NeoForge.EVENT_BUS.addListener(Vantagens::resistirFogo);
     }
 
     private static void imunidades(MobEffectEvent.Applicable event) {
@@ -134,7 +135,16 @@ public final class Vantagens {
             event.setCanceled(true);
         }
     }
-
+    
+    private static void resistirFogo(
+            net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer sp
+                && event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_FIRE)
+                && temPoder(sp, "resistencia_ao_fogo")) {
+            event.setAmount(event.getAmount() * 0.65f); // 35% menos dano
+        }
+    }
+    
     private static boolean temPoder(ServerPlayer p, String nome) {
         try {
             if (hasPower == null) {
