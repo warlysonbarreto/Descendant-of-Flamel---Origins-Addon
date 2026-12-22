@@ -128,4 +128,21 @@ public final class Vantagens {
         }
     }
 
-    private sta
+    private static boolean temPoder(ServerPlayer p, String nome) {
+        try {
+            if (hasPower == null) {
+                Class<?> api = Class.forName("com.cyberday1.neoorigins.api.NeoOriginsAPI");
+                for (Method m : api.getMethods()) {
+                    if (m.getName().equals("hasPower") && m.getParameterCount() == 2) {
+                        hasPower = m;
+                        break;
+                    }
+                }
+            }
+            return hasPower != null && (boolean) hasPower.invoke(null, p,
+                ResourceLocation.fromNamespaceAndPath(HerdeiroFlamel.MOD_ID, nome));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+}
