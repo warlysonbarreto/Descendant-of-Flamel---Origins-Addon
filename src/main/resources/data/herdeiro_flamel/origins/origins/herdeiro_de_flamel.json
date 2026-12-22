@@ -3,7 +3,11 @@
     "herdeiro_flamel:resistencia_ao_fogo",
     "herdeiro_flamel:mesa_portatil",
     "herdeiro_flamel:percepcao_gananciosa",
-    "herdeiro_flamel:troca_equivalente"
+    "herdeiro_flamel:troca_equivalente",
+    "herdeiro_flamel:estomago_alquimista",
+    "herdeiro_flamel:mestre_pocoes",
+    "herdeiro_flamel:imune_wither",
+    "herdeiro_flamel:paladar_alquimico"
   ],
   "icon": { "id": "minecraft:amethyst_shard" },
   "order": 100,
