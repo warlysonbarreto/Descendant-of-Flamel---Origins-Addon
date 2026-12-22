@@ -108,15 +108,22 @@ public final class Vantagens {
         if (!temPoder(sp, "paladar_alquimico")) {
             return;
         }
+        var comida = item.getFoodProperties(sp);
         if (item.is(Items.MILK_BUCKET)) {
-            sp.getFoodData().eat(FOME_DO_LEITE, 0.3f);
-        } else if (antes != null && item.getFoodProperties(sp) != null
-                && !PERMITIDAS.contains(item.getItem())) {
+            sp.getFoodData().eat(FOME_DO_LEITE * 3 / 2, 0.3f);
+        } else if (comida != null && PERMITIDAS.contains(item.getItem())) {
+            // Bônus de 50% por cima do que a comida já deu.
+            int extra = Math.round(comida.nutrition() * 0.5f);
+            if (extra > 0) {
+                float modificador = comida.saturation() * 0.5f / (extra * 2.0f);
+                sp.getFoodData().eat(extra, modificador);
+            }
+        } else if (comida != null && antes != null) {
             sp.getFoodData().setFoodLevel(antes.nivel());
             sp.getFoodData().setSaturation(antes.saturacao());
         }
     }
-
+    
     private static void bloquearBolo(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer sp)) {
             return;
