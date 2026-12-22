@@ -59,6 +59,7 @@ public class HerdeiroFlamel {
         NeoForge.EVENT_BUS.addListener(HerdeiroFlamel::aoEntrar);
         NeoForge.EVENT_BUS.addListener(HerdeiroFlamel::aoSair);
                 TrocaEquivalente.registrar();
+                Vantagens.registrar();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             PercepcaoCliente.registrar();
         }
