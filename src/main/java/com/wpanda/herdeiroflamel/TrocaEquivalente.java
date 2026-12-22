@@ -65,7 +65,7 @@ public final class TrocaEquivalente {
         }
         try {
             Object mahou = getPlayerMahou.invoke(null, sp);
-            if (mahou == null || !(boolean) hasMagic.invoke(mahou)) {
+            if (mahou == null) {
                 return;
             }
             int atual = ((Number) getStoredMana.invoke(mahou)).intValue();
