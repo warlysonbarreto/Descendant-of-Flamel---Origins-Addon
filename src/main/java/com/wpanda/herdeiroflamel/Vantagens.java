@@ -57,6 +57,8 @@ public final class Vantagens {
         NeoForge.EVENT_BUS.addListener(Vantagens::aoTerminar);
         NeoForge.EVENT_BUS.addListener(Vantagens::bloquearBolo);
         NeoForge.EVENT_BUS.addListener(Vantagens::resistirFogo);
+        NeoForge.EVENT_BUS.addListener(Vantagens::bloquearComida);
+        NeoForge.EVENT_BUS.addListener(Vantagens::limparEfeitos);
     }
 
     private static void imunidades(MobEffectEvent.Applicable event) {
