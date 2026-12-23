@@ -78,6 +78,7 @@ public final class Vantagens {
         NeoForge.EVENT_BUS.addListener(Vantagens::resistirFogo);
         NeoForge.EVENT_BUS.addListener(Vantagens::bloquearComida);
         NeoForge.EVENT_BUS.addListener(Vantagens::limparEfeitos);
+        NeoForge.EVENT_BUS.addListener(Vantagens::semTeleporte);
     }
 
     private static void imunidades(MobEffectEvent.Applicable event) {
@@ -183,6 +184,19 @@ public final class Vantagens {
                 || !temPoder(sp, "paladar_alquimico")) {
             return;
         }
+        
+        var id = net.minecraft.core.registries.BuiltInRegistries.ITEM
+            .getKey(event.getItem().getItem());
+        if (id.getNamespace().equals("iceandfire") && id.getPath().endsWith("_dragon_flesh")) {
+            sp.clearFire();
+            sp.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            for (var raio : sp.level().getEntitiesOfClass(
+                    net.minecraft.world.entity.LightningBolt.class,
+                    sp.getBoundingBox().inflate(2.0))) {
+                raio.discard();
+            }
+        }
+        
         var comida = event.getItem().getFoodProperties(sp);
         if (comida != null) {
             for (var possivel : comida.effects()) {
@@ -192,6 +206,7 @@ public final class Vantagens {
                 }
             }
         }
+        
         var ensopado = event.getItem().get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
         if (ensopado != null) {
             for (var entrada : ensopado.effects()) {
@@ -199,6 +214,14 @@ public final class Vantagens {
                     sp.removeEffect(entrada.effect());
                 }
             }
+        }
+    }
+    
+    private static void semTeleporte(
+            net.neoforged.neoforge.event.entity.EntityTeleportEvent.ChorusFruit event) {
+        if (event.getEntityLiving() instanceof ServerPlayer sp
+                && temPoder(sp, "paladar_alquimico")) {
+            event.setCanceled(true);
         }
     }
     
