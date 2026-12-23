@@ -26,8 +26,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class Vantagens {
     private static final int DURACAO_POCAO_PERCENT = 150;
     private static final int FOME_DO_LEITE = 4;
-
-        private static final Set<Item> LISTA = Set.of(
+    private static final Set<Item> LISTA = Set.of(
         Items.GOLDEN_APPLE,
         Items.ENCHANTED_GOLDEN_APPLE,
         Items.GOLDEN_CARROT,
@@ -41,25 +40,29 @@ public final class Vantagens {
         Items.MILK_BUCKET,
         Items.CHORUS_FRUIT);
 
+    // Comidas de outros mods.
+    private static final Set<String> LISTA_MODS = Set.of(
+        "morerelics:epoch_apple",
+        "artifacts:everlasting_beef",
+        "artifacts:eternal_steak",
+        "iceandfire:fire_dragon_flesh",
+        "iceandfire:ice_dragon_flesh",
+        "iceandfire:lightning_dragon_flesh");
+
     private static final Comidas PERMITIDAS = new Comidas();
 
     private static final class Comidas {
         boolean contains(Item item) {
-            if (LISTA.contains(item)) {
+            String id = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getKey(item).toString();
+            if (LISTA.contains(item) || LISTA_MODS.contains(id)) {
                 return true;
             }
-            ItemStack stack = new ItemStack(item);
-            var comida = stack.getFoodProperties(null);
-            if (comida != null && !comida.effects().isEmpty()) {
-                return true;
-            }
-            // Lista extra, pra comidas que o mod não detecta sozinho.
-            return stack.is(net.minecraft.tags.TagKey.create(
-                net.minecraft.core.registries.Registries.ITEM,
-                ResourceLocation.fromNamespaceAndPath("herdeiro_flamel", "comidas_da_linhagem")));
+            var comida = new ItemStack(item).getFoodProperties(null);
+            return comida != null && !comida.effects().isEmpty();
         }
     }
-
+    
     private static final Map<UUID, Uso> USANDO = new HashMap<>();
     private static Method hasPower;
 
