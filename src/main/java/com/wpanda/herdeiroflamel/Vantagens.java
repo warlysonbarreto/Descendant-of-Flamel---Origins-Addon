@@ -27,7 +27,7 @@ public final class Vantagens {
     private static final int DURACAO_POCAO_PERCENT = 150;
     private static final int FOME_DO_LEITE = 4;
 
-    private static final Set<Item> PERMITIDAS = Set.of(
+        private static final Set<Item> LISTA = Set.of(
         Items.GOLDEN_APPLE,
         Items.ENCHANTED_GOLDEN_APPLE,
         Items.GOLDEN_CARROT,
@@ -40,6 +40,25 @@ public final class Vantagens {
         Items.HONEY_BOTTLE,
         Items.MILK_BUCKET,
         Items.CHORUS_FRUIT);
+
+    private static final Comidas PERMITIDAS = new Comidas();
+
+    private static final class Comidas {
+        boolean contains(Item item) {
+            if (LISTA.contains(item)) {
+                return true;
+            }
+            ItemStack stack = new ItemStack(item);
+            var comida = stack.getFoodProperties(null);
+            if (comida != null && !comida.effects().isEmpty()) {
+                return true;
+            }
+            // Lista extra, pra comidas que o mod não detecta sozinho.
+            return stack.is(net.minecraft.tags.TagKey.create(
+                net.minecraft.core.registries.Registries.ITEM,
+                ResourceLocation.fromNamespaceAndPath("herdeiro_flamel", "comidas_da_linhagem")));
+        }
+    }
 
     private static final Map<UUID, Uso> USANDO = new HashMap<>();
     private static Method hasPower;
