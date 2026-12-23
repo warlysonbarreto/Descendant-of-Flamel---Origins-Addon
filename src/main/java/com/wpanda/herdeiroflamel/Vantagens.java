@@ -146,6 +146,42 @@ public final class Vantagens {
             event.setAmount(event.getAmount() * 0.65f); // 35% menos dano
         }
     }
+
+    private static void bloquearComida(LivingEntityUseItemEvent.Start event) {
+        if (event.getEntity() instanceof ServerPlayer sp
+                && event.getItem().getFoodProperties(sp) != null
+                && !PERMITIDAS.contains(event.getItem().getItem())
+                && temPoder(sp, "paladar_alquimico")) {
+            event.setCanceled(true);
+            sp.displayClientMessage(net.minecraft.network.chat.Component.literal(
+                "Sua linhagem não digere isso."), true);
+        }
+    }
+
+    private static void limparEfeitos(LivingEntityUseItemEvent.Finish event) {
+        if (!(event.getEntity() instanceof ServerPlayer sp)
+                || !PERMITIDAS.contains(event.getItem().getItem())
+                || !temPoder(sp, "paladar_alquimico")) {
+            return;
+        }
+        var comida = event.getItem().getFoodProperties(sp);
+        if (comida != null) {
+            for (var possivel : comida.effects()) {
+                var efeito = possivel.effect().getEffect();
+                if (efeito.value().getCategory() == MobEffectCategory.HARMFUL) {
+                    sp.removeEffect(efeito);
+                }
+            }
+        }
+        var ensopado = event.getItem().get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
+        if (ensopado != null) {
+            for (var entrada : ensopado.effects()) {
+                if (entrada.effect().value().getCategory() == MobEffectCategory.HARMFUL) {
+                    sp.removeEffect(entrada.effect());
+                }
+            }
+        }
+    }
     
     private static boolean temPoder(ServerPlayer p, String nome) {
         try {
