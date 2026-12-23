@@ -1,0 +1,10 @@
+{
+  "values": [
+    { "id": "iceandfire:fire_dragon_flesh", "required": false },
+    { "id": "iceandfire:ice_dragon_flesh", "required": false },
+    { "id": "iceandfire:lightning_dragon_flesh", "required": false },
+    { "id": "morerelics:epoch_apple", "required": false },
+    { "id": "artifacts:everlasting_beef", "required": false },
+    { "id": "artifacts:eternal_steak", "required": false }
+  ]
+}
